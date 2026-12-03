@@ -61,11 +61,6 @@
     $pbClass => $withB ?? true,
     $ptClass => $withT ?? ($withTValue ?? false),
 ])>
-    {{-- 
-        KONDISIONAL REAKTIF KEDUA:
-        Menggunakan Getter dan Setter untuk mengikat (bind) properti 'selected' 
-        langsung ke Alpine Store secara real-time dan global tanpa mengandalkan urutan DOM parent.
-    --}}
     <div x-data="{ 
             open: false, 
             @if($alpineStore)
@@ -93,10 +88,12 @@
             'w-14 xl:w-16' => $pointAutoSmall === 'xl' && !$manualSmall,
             'w-14 2xl:w-16' => $pointAutoSmall === '2xl' && !$manualSmall,
          ]) 
-         @click.away="open = false">
+         @click.away="open = false"
+         @keydown.escape.window="open = false">
         
         {{-- Tombol utama --}}
         <button type="button" @click="open = !open"
+            :aria-expanded="open"
             class="cursor-pointer flex items-center justify-between border rounded-md shadow-sm
                    bg-[var(--second-table-color)] table-border
                    text-[var(--contrast-second-text)]
@@ -107,7 +104,7 @@
 
             <svg
                 @class([
-                    'h-4 w-4 ml-1 text-gray-400 dark:text-gray-500',
+                    'h-4 w-4 ml-1 text-gray-400 dark:text-gray-500 transition-transform duration-200',
                     'hidden' => $manualSmall && !($withArr ?? false),
                     'hidden sm:block' => $pointAutoSmall === 'sm' && !$manualSmall && !($withArr ?? false),
                     'hidden md:block' => $pointAutoSmall === 'md' && !$manualSmall && !($withArr ?? false),
@@ -115,6 +112,7 @@
                     'hidden xl:block' => $pointAutoSmall === 'xl' && !$manualSmall && !($withArr ?? false),
                     'hidden 2xl:block' => $pointAutoSmall === '2xl' && !$manualSmall && !($withArr ?? false),
                 ])
+                :class="{ 'rotate-180': open }"
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 20 20"
                 fill="currentColor"
