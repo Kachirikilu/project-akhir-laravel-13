@@ -3,9 +3,8 @@
 namespace App\Livewire\Staff\NilaiManagement;
 
 use App\Http\Services\RekapCapaianService;
+use App\Livewire\Global\HasData;
 use App\Livewire\Global\HasAkreditas;
-// use App\Livewire\AllRole\KelasManagement\WithKelasDelete;
-
 use App\Livewire\Global\HasToast;
 // use App\Models\Kelas\NilaiMahasiswa;
 
@@ -26,6 +25,7 @@ use Livewire\WithPagination;
 
 class NilaiMahasiswaManagement extends Component
 {
+    use HasData;
     use HasAkreditas;
     use HasToast;
     use RekapCapaianService;
@@ -57,8 +57,10 @@ class NilaiMahasiswaManagement extends Component
     protected $paginationTheme = 'tailwind';
 
     public $sortField = 'semester';
+    public $sortFieldDefault = 'kode';
 
     public $sortDirection = 'desc';
+    public $sortDirectionDefault = 'desc';
 
     public $showDeleted = false;
 
@@ -180,6 +182,7 @@ class NilaiMahasiswaManagement extends Component
     public function switchingTable($table)
     {
         $this->switchTable = $table;
+        $this->syncSortField($this->switchingTable, $this->sortField);
         $this->resetPage();
 
         $suffix = $table ? "/{$table}" : '';
@@ -191,6 +194,30 @@ class NilaiMahasiswaManagement extends Component
         }
 
         $this->dispatch('table-switched', switchTable: $table, targetUrl: $targetPath);
+    }
+
+    protected const SORT_COLUMNS = [
+        'cpl' => [
+            1 => 'id',
+            2 => 'kode',
+            3 => 'deskripsi',
+            4 => 'rekap_cpl_mhs',
+            5 => 'index_cpl_mhs',
+            6 => 'huruf_cpl_mhs',
+            7 => 'count_rps_mhs',
+            8 => 'count_rps',
+            9 => 'created_at',
+            10 => 'updated_at',
+        ],
+    ];
+
+    protected const SORT_ALIASES = [
+        'kode' => ['kode', 'semester'],
+    ];
+
+    private function syncSortField($table, $sortField)
+    {
+        $this->sortField($table, $sortField, self::SORT_COLUMNS, self::SORT_ALIASES);
     }
 
     public function render()

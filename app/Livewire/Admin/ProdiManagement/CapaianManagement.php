@@ -8,6 +8,7 @@ use App\Livewire\Admin\UserManagement\WithUserDelete;
 use App\Livewire\Admin\UserManagement\WithUserFilters;
 use App\Livewire\Admin\UserManagement\WithUserModal;
 use App\Livewire\Global\HasAkreditas;
+use App\Livewire\Global\HasData;
 use App\Livewire\Global\HasGetByKode;
 use App\Livewire\Global\HasSortir;
 use App\Livewire\Global\HasStats;
@@ -21,8 +22,8 @@ use App\Livewire\Global\WithSubCPMKSearchFilters;
 use App\Livewire\Global\WithUserSearchFilters;
 use App\Livewire\Staff\ObeManagement\CplManagement\WithCPLFilters;
 use App\Livewire\Staff\ObeManagement\CpmkManagement\WithCPMKFilters;
-use App\Livewire\Staff\ObeManagement\SubCpmkManagement\WithSubCPMKFilters;
 use App\Livewire\Staff\ObeManagement\RpsManagement\WithRPSFilters;
+use App\Livewire\Staff\ObeManagement\SubCpmkManagement\WithSubCPMKFilters;
 use App\Models\Akademik\CPL;
 use App\Models\Akademik\CPMK;
 use App\Models\Akademik\RPS;
@@ -37,6 +38,7 @@ use Livewire\WithPagination;
 class CapaianManagement extends Component
 {
     use HasAkreditas;
+    use HasData;
     use HasGetByKode;
     use HasSortir;
     use HasStats;
@@ -73,7 +75,11 @@ class CapaianManagement extends Component
 
     public $sortField = 'kode';
 
+    public $sortFieldDefault = 'kode';
+
     public $sortDirection = 'asc';
+
+    public $sortDirectionDefault = 'asc';
 
     public $showDeleted = false;
 
@@ -420,31 +426,111 @@ class CapaianManagement extends Component
         $this->resetPage();
     }
 
+    protected const SORT_COLUMNS = [
+        'rps' => [
+            1 => 'id',
+            2 => 'kode',
+            3 => 'akademik',
+            4 => 'rekap_rps_pr',
+            5 => 'index_rps_pr',
+            6 => 'huruf_rps_pr',
+            7 => 'kode_mk',
+            8 => 'mk',
+            9 => 'semester',
+            10 => 'sks',
+            11 => 'sks_text',
+            12 => 'is_wajib',
+            13 => 'is_draf',
+            14 => 'revisi',
+        ],
+        'capaian' => [
+            1 => 'id',
+            2 => 'kode',
+            3 => 'deskripsi',
+            4 => 'rekap_cpl_pr',
+            5 => 'index_cpl_pr',
+            6 => 'huruf_cpl_pr',
+            7 => 'count_rps_pr',
+            8 => 'count_rps',
+        ],
+        'cpmk' => [
+            1 => 'id',
+            2 => 'kode',
+            3 => 'deskripsi',
+            4 => 'rekap_cpmk_pr',
+            5 => 'index_cpmk_pr',
+            6 => 'huruf_cpmk_pr',
+            7 => 'count_cpl',
+        ],
+        'sub-cpmk' => [
+            1 => 'id',
+            2 => 'kode',
+            3 => 'deskripsi',
+            4 => 'rekap_scpmk_pr',
+            5 => 'index_scpmk_pr',
+            6 => 'huruf_scpmk_pr',
+            7 => 'metode',
+            8 => 'materi',
+            9 => 'metodologi',
+            10 => 'indikator',
+        ],
+        'mahasiswa' => [
+            1 => 'kode',
+            2 => 'name',
+            3 => 'rekap_mhs',
+            4 => 'ipk_mhs',
+            5 => 'huruf_mhs',
+            6 => 'count_rps',
+            7 => 'total_sks',
+            8 => 'angkatan',
+            9 => 'status',
+            10 => 'kampus',
+            11 => 'program_studi',
+        ],
+    ];
+
+    protected const SORT_ALIASES = [
+        'rekap_rps_pr' => ['rekap_cpl_pr', 'rekap_cpmk_pr', 'rekap_scpmk_pr', 'rekap_mhs'],
+        'index_rps_pr' => ['index_cpl_pr', 'index_cpmk_pr', 'index_scpmk_pr', 'ipk_mhs'],
+        'huruf_rps_pr' => ['huruf_cpl_pr', 'huruf_cpmk_pr', 'huruf_scpmk_pr', 'huruf_mhs'],
+
+        'kode' => ['kode', 'name'],
+        'deskripsi' => ['deskripsi', 'mk'],
+        'materi' => ['materi'],
+        'count_cpl' => ['count_cpl', 'count_rps', 'total_sks'],
+        'is_draf' => ['is_draf', 'indikator', 'status'],
+    ];
+
     private function syncSortField($table, $sortField)
     {
-        $columns = [
-            'rps' => [1 => 'id', 2 => 'kode', 3 => 'akademik', 4 => 'rekap_rps_pr', 5 => 'index_rps_pr', 6 => 'huruf_rps_pr', 7 => 'kode_mk', 8 => 'mk', 9 => 'semester', 10 => 'sks', 11 => 'sks_text', 12 => 'is_wajib', 13 => 'is_draf', 14 => 'revisi'],
-            'capaian' => [1 => 'id', 2 => 'kode', 3 => 'deskripsi', 4 => 'rekap_cpl_pr', 5 => 'index_cpl_pr', 5 => 'huruf_cpl_pr', 6 => 'count_rps_pr', 7 => 'count_rps'],
-            'cpmk' => [1 => 'id', 2 => 'kode', 3 => 'deskripsi', 4 => 'rekap_cpmk_pr', 5 => 'index_cpmk_pr', 6 => 'huruf_cpmk_pr', 7 => 'count_cpl'],
-            'sub-cpmk' => [1 => 'id', 2 => 'kode', 3 => 'deskripsi', 4 => 'rekap_scpmk_pr', 5 => 'index_scpmk_pr', 6 => 'huruf_scpmk_pr', 5 => 'metode', 6 => 'materi', 7 => 'metodologi', 8 => 'indikator'],
-            'mahasiswa' => [1 => 'kode', 2 => 'name', 3 => 'rekap_mhs', 4 => 'ipk_mhs', 7 => 'huruf_mhs', 6 => 'count_rps', 7 => 'total_sks', 8 => 'angkatan', 9 => 'status', 10 => 'kampus', 11 => 'program_studi'],
-            // 'mahasiswa' => [1 => 'id', 2 => 'mahasiswa_id', 3 => 'kode', 4 => 'name', 5 => 'rekap_mhs', 6 => 'ipk_mhs', 7 => 'huruf_mhs', 8 => 'count_rps', 9 => 'total_sks', 10 => 'angkatan', 11 => 'status'],
-        ];
-
-        $aliases = [
-            'rekap_rps_pr' => ['rekap_cpl_pr', 'rekap_cpmk_pr', 'rekap_scpmk_pr', 'rekap_mhs'],
-            'index_rps_pr' => ['index_cpl_pr', 'index_cpmk_pr', 'index_scpmk_pr', 'ipk_mhs'],
-            'huruf_rps_pr' => ['huruf_cpl_pr', 'huruf_cpmk_pr', 'huruf_scpmk_pr', 'huruf_mhs'],
-
-            'kode' => ['kode', 'name'],
-            'deskripsi' => ['deskripsi', 'mk'],
-            'materi' => ['materi'],
-            'count_cpl' => ['count_cpl', 'count_rps', 'total_sks'],
-            'is_draf' => ['is_draf', 'indikator', 'status'],
-        ];
-
-        $this->sortField($table, $sortField, $columns, $aliases);
+        $this->sortField($table, $sortField, self::SORT_COLUMNS, self::SORT_ALIASES);
     }
+
+    // private function syncSortField($table, $sortField)
+    // {
+    //     $columns = [
+    //         'rps' => [1 => 'id', 2 => 'kode', 3 => 'akademik', 4 => 'rekap_rps_pr', 5 => 'index_rps_pr', 6 => 'huruf_rps_pr', 7 => 'kode_mk', 8 => 'mk', 9 => 'semester', 10 => 'sks', 11 => 'sks_text', 12 => 'is_wajib', 13 => 'is_draf', 14 => 'revisi'],
+    //         'capaian' => [1 => 'id', 2 => 'kode', 3 => 'deskripsi', 4 => 'rekap_cpl_pr', 5 => 'index_cpl_pr', 5 => 'huruf_cpl_pr', 6 => 'count_rps_pr', 7 => 'count_rps'],
+    //         'cpmk' => [1 => 'id', 2 => 'kode', 3 => 'deskripsi', 4 => 'rekap_cpmk_pr', 5 => 'index_cpmk_pr', 6 => 'huruf_cpmk_pr', 7 => 'count_cpl'],
+    //         'sub-cpmk' => [1 => 'id', 2 => 'kode', 3 => 'deskripsi', 4 => 'rekap_scpmk_pr', 5 => 'index_scpmk_pr', 6 => 'huruf_scpmk_pr', 5 => 'metode', 6 => 'materi', 7 => 'metodologi', 8 => 'indikator'],
+    //         'mahasiswa' => [1 => 'kode', 2 => 'name', 3 => 'rekap_mhs', 4 => 'ipk_mhs', 7 => 'huruf_mhs', 6 => 'count_rps', 7 => 'total_sks', 8 => 'angkatan', 9 => 'status', 10 => 'kampus', 11 => 'program_studi'],
+    //         // 'mahasiswa' => [1 => 'id', 2 => 'mahasiswa_id', 3 => 'kode', 4 => 'name', 5 => 'rekap_mhs', 6 => 'ipk_mhs', 7 => 'huruf_mhs', 8 => 'count_rps', 9 => 'total_sks', 10 => 'angkatan', 11 => 'status'],
+    //     ];
+
+    //     $aliases = [
+    //         'rekap_rps_pr' => ['rekap_cpl_pr', 'rekap_cpmk_pr', 'rekap_scpmk_pr', 'rekap_mhs'],
+    //         'index_rps_pr' => ['index_cpl_pr', 'index_cpmk_pr', 'index_scpmk_pr', 'ipk_mhs'],
+    //         'huruf_rps_pr' => ['huruf_cpl_pr', 'huruf_cpmk_pr', 'huruf_scpmk_pr', 'huruf_mhs'],
+
+    //         'kode' => ['kode', 'name'],
+    //         'deskripsi' => ['deskripsi', 'mk'],
+    //         'materi' => ['materi'],
+    //         'count_cpl' => ['count_cpl', 'count_rps', 'total_sks'],
+    //         'is_draf' => ['is_draf', 'indikator', 'status'],
+    //     ];
+
+    //     $this->sortField($table, $sortField, $columns, $aliases);
+    // }
 
     public function switchingTable($table)
     {

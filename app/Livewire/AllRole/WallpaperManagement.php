@@ -129,7 +129,7 @@ class WallpaperManagement extends Component
                 ];
             }
         }
-        $currentPage = Paginator::resolveCurrentPage('defaultPage');
+        $currentPage = Paginator::resolveCurrentPage('perPage');
         $defaultCollection = collect($defaultsArray);
 
         $defaults = new LengthAwarePaginator(
@@ -137,7 +137,7 @@ class WallpaperManagement extends Component
             $defaultCollection->count(),
             $perPage,
             $currentPage,
-            ['path' => Paginator::resolveCurrentPath(), 'pageName' => 'defaultPage']
+            ['path' => Paginator::resolveCurrentPath(), 'pageName' => 'perPage']
         );
 
         // 2. Logika Custom Wallpaper (Database)

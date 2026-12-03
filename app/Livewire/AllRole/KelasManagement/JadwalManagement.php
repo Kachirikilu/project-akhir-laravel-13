@@ -4,6 +4,7 @@ namespace App\Livewire\AllRole\KelasManagement;
 
 use App\Livewire\AllRole\KelasManagement\JadwalManagement\SesiManagement\WithNilaiExcel;
 use App\Livewire\AllRole\KelasManagement\JadwalManagement\WithJadwalFilters;
+use App\Livewire\Global\HasData;
 use App\Livewire\Global\HasGetByKode;
 use App\Livewire\Global\HasSortir;
 use App\Livewire\Global\HasStats;
@@ -20,6 +21,7 @@ use Livewire\WithPagination;
 
 class JadwalManagement extends Component
 {
+    use HasData;
     use HasGetByKode;
     use HasSortir;
     use HasStats;
@@ -51,8 +53,10 @@ class JadwalManagement extends Component
     public $perPage = 8;
 
     public $sortField = 'kode_wilayah';
+    public $sortFieldDefault = 'kode_wilayah';
 
     public $sortDirection = 'asc';
+    public $sortDirectionDefault = 'asc';
 
     protected $paginationTheme = 'tailwind';
 
@@ -167,13 +171,49 @@ class JadwalManagement extends Component
         $this->resetPage();
     }
 
-    // public function updatedSwitchTable() {
-    //     $this->dispatch('navbar-switch-table', switchTable: $this->switchTable);
-    // }
+    protected const SORT_COLUMNS = [
+        'card' => [
+            1 => 'kode',
+            2 => 'kode_wilayah',
+            3 => 'label_kelas',
+            4 => 'kode_mk',
+            5 => 'mk',
+            6 => 'hari_pelaksanaan',
+            7 => 'tanggal_pelaksanaan',
+            8 => 'kapasitas',
+        ],
+        'table' => [
+            1 => 'id',
+            2 => 'kode',
+            3 => 'label_kelas',
+            4 => 'password',
+            5 => 'mk',
+            6 => 'program_studi',
+            7 => 'jam_pelaksanaan',
+            8 => 'created_at',
+            9 => 'updated_at',
+        ],
+    ];
 
+    protected const SORT_ALIASES = [
+        'kode' => ['kode'],
+        'kode_wilayah' => ['kode_wilayah'],
+        'label_kelas' => ['label_kelas'],
+        'kode_mk' => ['kode_mk'],
+        'mk' => ['mk', 'kode_mk', 'label_kelas'],
+        'created_at' => ['created_at'],
+        'updated_at' => ['updated_at'],
+    ];
+
+    private function syncSortField($table, $sortField)
+    {
+        $this->sortField($table, $sortField, self::SORT_COLUMNS, self::SORT_ALIASES);
+    }
     public function switchingTable($table)
     {
         $this->switchTable = $table;
+
+        // $this->syncSortField($this->sortField);
         $this->resetPage();
 
         $base = $this->isJadwalOnly ? 'jadwal-kelas' : 'class-management/kelas';
@@ -189,6 +229,11 @@ class JadwalManagement extends Component
             $this->dispatch('navbar-switch-table', switchTableMain: $this->switchTable, routeMain: 'jadwal-kelas');
         }
     }
+
+    // private function syncSortField($sortField)
+    // {
+    //     $this->sortField(null, $sortField, self::SORT_COLUMNS, null);
+    // }
 
     public function render()
     {

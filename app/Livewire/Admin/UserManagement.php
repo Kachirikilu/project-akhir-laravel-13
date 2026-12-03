@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Livewire\Admin\UserManagement\WithUserExcel;
 use App\Livewire\Admin\UserManagement\WithUserFilters;
+use App\Livewire\Global\HasData;
 use App\Livewire\Global\HasSortir;
 use App\Livewire\Global\HasStats;
 use App\Livewire\Global\HasToast;
@@ -15,6 +16,7 @@ use Livewire\WithPagination;
 
 class UserManagement extends Component
 {
+    use HasData;
     use HasSortir;
     use HasStats;
     use HasToast;
@@ -31,7 +33,11 @@ class UserManagement extends Component
 
     public $sortField = 'name';
 
+    public $sortFieldDefault = 'name';
+
     public $sortDirection = 'asc';
+
+    public $sortDirectionDefault = 'asc';
 
     public $switchTable = '';
 
@@ -165,85 +171,166 @@ class UserManagement extends Component
         $this->dispatch('switch-table-updated', switchTable: $this->switchTable);
     }
 
+    protected const SORT_COLUMNS = [
+        '' => [
+            1 => 'id',
+            2 => 'role',
+            3 => 'name',
+            4 => 'email',
+            5 => 'identity1',
+            6 => 'identity2',
+            7 => 'nidk',
+            8 => 'nik',
+            9 => 'status',
+            10 => 'program_studi',
+            11 => 'created_at',
+            12 => 'updated_at',
+        ],
+        'admin' => [
+            1 => 'id',
+            2 => 'role',
+            3 => 'admin_id',
+            4 => 'name',
+            5 => 'email',
+            6 => 'nip',
+            7 => 'nitk',
+            8 => 'nik',
+            9 => 'kampus',
+            10 => 'status',
+            11 => 'created_at',
+            12 => 'updated_at',
+        ],
+        'dosen' => [
+            1 => 'id',
+            2 => 'role',
+            3 => 'dosen_id',
+            4 => 'name',
+            5 => 'email',
+            6 => 'nip',
+            7 => 'nidn',
+            8 => 'nidk',
+            9 => 'nik',
+            10 => 'status',
+            11 => 'program_studi',
+            12 => 'created_at',
+            13 => 'updated_at',
+        ],
+        'mahasiswa' => [
+            1 => 'id',
+            2 => 'mahasiswa_id',
+            3 => 'name',
+            4 => 'email',
+            5 => 'nim',
+            6 => 'nik',
+            7 => 'angkatan',
+            8 => 'kampus',
+            9 => 'status',
+            10 => 'program_studi',
+            11 => 'created_at',
+            12 => 'updated_at',
+        ],
+    ];
+
+    protected const SORT_ALIASES = [
+        'role' => ['role'],
+        'name' => ['name'],
+        'email' => ['email'],
+        'program_studi' => ['program_studi'],
+        'kampus' => ['kampus'],
+        'status' => ['status'],
+        'admin_id' => ['admin_id', 'dosen_id', 'mahasiswa_id'],
+        'nik' => ['nik'],
+        'identity1' => ['identity1', 'nip', 'nim'],
+        'identity2' => ['identity2', 'nitk', 'nidn', 'nik'],
+        'identity3' => ['identity3', 'nidk', 'nik'],
+        'created_at' => ['created_at'],
+        'updated_at' => ['updated_at'],
+    ];
+
     private function syncSortField($table, $sortField)
     {
-        $columns = [
-            '' => [
-                1 => 'id',
-                2 => 'role',
-                3 => 'name',
-                4 => 'email',
-                5 => 'identity1',
-                6 => 'identity2',
-                7 => 'nidk',
-                8 => 'nik',
-                9 => 'status',
-                10 => 'program_studi',
-                11 => 'created_at',
-                12 => 'updated_at',
-            ],
-            'admin' => [
-                1 => 'id',
-                2 => 'role',
-                3 => 'admin_id',
-                4 => 'name',
-                5 => 'email',
-                6 => 'nip',
-                7 => 'nitk',
-                8 => 'nik',
-                9 => 'kampus',
-                10 => 'status',
-                11 => 'created_at',
-                12 => 'updated_at',
-            ],
-            'dosen' => [
-                1 => 'id',
-                2 => 'role',
-                3 => 'dosen_id',
-                4 => 'name',
-                5 => 'email',
-                6 => 'nip',
-                7 => 'nidn',
-                8 => 'nidk',
-                9 => 'nik',
-                10 => 'status',
-                11 => 'program_studi',
-                12 => 'created_at',
-                13 => 'updated_at',
-            ],
-            'mahasiswa' => [
-                1 => 'id',
-                2 => 'mahasiswa_id',
-                3 => 'name',
-                4 => 'email',
-                5 => 'nim',
-                6 => 'nik',
-                7 => 'angkatan',
-                8 => 'kampus',
-                9 => 'status',
-                10 => 'program_studi',
-                11 => 'created_at',
-                12 => 'updated_at',
-            ],
-        ];
-        $aliases = [
-            'role' => ['role'],
-            'name' => ['name'],
-            'email' => ['email'],
-            'program_studi' => ['program_studi'],
-            'kampus' => ['kampus'],
-            'status' => ['status'],
-            'admin_id' => ['admin_id', 'dosen_id', 'mahasiswa_id'],
-            'nik' => ['nik'],
-            'identity1' => ['identity1', 'nip', 'nim'],
-            'identity2' => ['identity2', 'nitk', 'nidn', 'nik'],
-            'identity3' => ['identity3', 'nidk', 'nik'],
-            'created_at' => ['created_at'],
-            'updated_at' => ['updated_at'],
-        ];
-
-        $this->sortField($table, $sortField, $columns, $aliases);
+        $this->sortField($table, $sortField, self::SORT_COLUMNS, self::SORT_ALIASES);
     }
+
+    // private function syncSortField($table, $sortField)
+    // {
+    //     $columns = [
+    //         '' => [
+    //             1 => 'id',
+    //             2 => 'role',
+    //             3 => 'name',
+    //             4 => 'email',
+    //             5 => 'identity1',
+    //             6 => 'identity2',
+    //             7 => 'nidk',
+    //             8 => 'nik',
+    //             9 => 'status',
+    //             10 => 'program_studi',
+    //             11 => 'created_at',
+    //             12 => 'updated_at',
+    //         ],
+    //         'admin' => [
+    //             1 => 'id',
+    //             2 => 'role',
+    //             3 => 'admin_id',
+    //             4 => 'name',
+    //             5 => 'email',
+    //             6 => 'nip',
+    //             7 => 'nitk',
+    //             8 => 'nik',
+    //             9 => 'kampus',
+    //             10 => 'status',
+    //             11 => 'created_at',
+    //             12 => 'updated_at',
+    //         ],
+    //         'dosen' => [
+    //             1 => 'id',
+    //             2 => 'role',
+    //             3 => 'dosen_id',
+    //             4 => 'name',
+    //             5 => 'email',
+    //             6 => 'nip',
+    //             7 => 'nidn',
+    //             8 => 'nidk',
+    //             9 => 'nik',
+    //             10 => 'status',
+    //             11 => 'program_studi',
+    //             12 => 'created_at',
+    //             13 => 'updated_at',
+    //         ],
+    //         'mahasiswa' => [
+    //             1 => 'id',
+    //             2 => 'mahasiswa_id',
+    //             3 => 'name',
+    //             4 => 'email',
+    //             5 => 'nim',
+    //             6 => 'nik',
+    //             7 => 'angkatan',
+    //             8 => 'kampus',
+    //             9 => 'status',
+    //             10 => 'program_studi',
+    //             11 => 'created_at',
+    //             12 => 'updated_at',
+    //         ],
+    //     ];
+    //     $aliases = [
+    //         'role' => ['role'],
+    //         'name' => ['name'],
+    //         'email' => ['email'],
+    //         'program_studi' => ['program_studi'],
+    //         'kampus' => ['kampus'],
+    //         'status' => ['status'],
+    //         'admin_id' => ['admin_id', 'dosen_id', 'mahasiswa_id'],
+    //         'nik' => ['nik'],
+    //         'identity1' => ['identity1', 'nip', 'nim'],
+    //         'identity2' => ['identity2', 'nitk', 'nidn', 'nik'],
+    //         'identity3' => ['identity3', 'nidk', 'nik'],
+    //         'created_at' => ['created_at'],
+    //         'updated_at' => ['updated_at'],
+    //     ];
+
+    //     $this->sortField($table, $sortField, $columns, $aliases);
+    // }
 
     public function switchingTable($table)
     {

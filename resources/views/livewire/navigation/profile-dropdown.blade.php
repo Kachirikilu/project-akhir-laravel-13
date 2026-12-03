@@ -24,15 +24,24 @@
             class="cursor-pointer w-full flex items-center gap-4 p-1 rounded-lg hover:bg-white/10 active:bg-white/20 transition">
 
             <!-- Avatar -->
-            @if (Auth()->user()->profile_photo_path)
-                <img src="{{ Auth()->user()->profile_photo_url }}" alt="avatar"
-                    class="w-8 h-8 rounded-lg object-cover shrink-0">
-            @else
-                <div
+            @php
+                $user = Auth::user();
+                $hasPhoto =
+                    $user->profile_photo_path &&
+                    \Illuminate\Support\Facades\Storage::disk('public')->exists($user->profile_photo_path);
+            @endphp
+
+            <div x-data="{ imgError: false }" class="shrink-0">
+                @if ($hasPhoto)
+                    <img x-show="!imgError" x-on:error="imgError = true" src="{{ $user->profile_photo_url }}"
+                        alt="avatar" class="w-8 h-8 rounded-lg object-cover shrink-0">
+                @endif
+
+                <div @if ($hasPhoto) x-show="imgError" x-cloak @endif
                     class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center text-xs font-semibold text-white shrink-0">
-                    {{ Auth()->user()->initials() }}
+                    {{ $user->initials() }}
                 </div>
-            @endif
+            </div>
 
             <!-- Name -->
             <span x-show="expanded" x-cloak x-transition:enter="transition-all duration-300 ease-out"
@@ -58,18 +67,17 @@
         <flux:menu.radio.group>
             <div class="p-0 text-sm font-normal">
                 <div class="flex items-center gap-2 px-1 py-1.5 text-start text-sm">
-                    <span class="relative flex h-8 w-8 shrink-0 overflow-hidden rounded-lg">
-                        @if (Auth()->user()->profile_photo_path)
-                            <img src="{{ Auth()->user()->profile_photo_url }}" alt="{{ Auth()->user()->name }}"
+                    <span x-data="{ imgError: false }" class="relative flex h-8 w-8 shrink-0 overflow-hidden rounded-lg">
+                        @if (Auth::user()->profile_photo_path)
+                            <img x-show="!imgError" x-on:error="imgError = true"
+                                src="{{ Auth::user()->profile_photo_url }}" alt="{{ Auth::user()->name }}"
                                 class="h-full w-full object-cover">
-                        @else
-                            <span
-                                class="flex h-full w-full items-center justify-center rounded-lg 
-                                bg-[var(--main-color)] text-[var(--main-text)]
-                                border border-neutral-300 dark:border-neutral-700">
-                                {{ Auth()->user()->initials() }}
-                            </span>
                         @endif
+
+                        <span @if (Auth::user()->profile_photo_path) x-show="imgError" x-cloak @endif
+                            class="flex h-full w-full items-center justify-center rounded-lg bg-[var(--main-color)] text-[var(--main-text)] border border-neutral-300 dark:border-neutral-700">
+                            {{ Auth::user()->initials() }}
+                        </span>
                     </span>
 
                     <div class="grid flex-1 text-start text-sm leading-tight">

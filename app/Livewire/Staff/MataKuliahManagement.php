@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Staff;
 
+use App\Livewire\Global\HasData;
 use App\Livewire\Global\HasSortir;
 use App\Livewire\Global\HasStats;
 use App\Livewire\Global\HasToast;
@@ -10,21 +11,20 @@ use App\Livewire\Staff\MkManagement\WithMKExcel;
 use App\Livewire\Staff\MkManagement\WithMKFilters;
 use App\Models\Akademik\MataKuliah;
 use Illuminate\Database\QueryException;
-use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Livewire\Attributes\On;
 
 class MataKuliahManagement extends Component
 {
+    use HasData;
     use HasSortir;
-    use HasToast;
     use HasStats;
+    use HasToast;
     use WithMKExcel;
     use WithMKFilters;
     use WithMKSearchFilters;
     use WithPagination;
-
 
     public $perPage = 8;
 
@@ -40,12 +40,18 @@ class MataKuliahManagement extends Component
 
     public $sortField = 'kode';
 
+    public $sortFieldDefault = 'kode';
+
     public $sortDirection = 'asc';
+
+    public $sortDirectionDefault = 'asc';
 
     public $showDeleted = false;
 
     public $selectedPrId;
+
     public $selectedDpId;
+
     public $selectedFkId;
 
     protected $listeners = [
@@ -53,7 +59,7 @@ class MataKuliahManagement extends Component
         'refresh-data-mk' => 'refreshMKsList',
         'refresh-stats-mk' => 'refreshStatsMKsList',
         'loadDraft' => 'loadDraft',
-        'saveToDraft' => 'saveToDraft'
+        'saveToDraft' => 'saveToDraft',
     ];
 
     protected $queryString = [
@@ -66,7 +72,7 @@ class MataKuliahManagement extends Component
         // 'switchTable' => ['except' => ''],
         'sortField' => ['except' => 'kode'],
         'sortDirection' => ['except' => 'asc'],
-        'showDeleted' =>  ['except' => false],
+        'showDeleted' => ['except' => false],
     ];
 
     public function mount($switchTable = '')
@@ -111,7 +117,8 @@ class MataKuliahManagement extends Component
         $this->clearMkStatsCache();
     }
 
-    public function refreshStats() {
+    public function refreshStats()
+    {
         $this->refreshStatsMKsList();
         $this->resetPage();
         $this->toast(text: 'Data Statistik Mata Kuliah berhasil diperbarui!', type: 'info', variant: 'info');
@@ -133,6 +140,20 @@ class MataKuliahManagement extends Component
         $this->resetPage();
     }
 
+    protected const ALLOWED_SORT_FIELDS = [
+        'id',
+        'kode',
+        'mk',
+        'semester',
+        'sks',
+        'sks_tm',
+        'sks_pr',
+        'sks_pl',
+        'sks_sm',
+        'created_at',
+        'updated_at',
+    ];
+
     private function syncSortField($table, $sortField)
     {
         $map = [
@@ -146,6 +167,20 @@ class MataKuliahManagement extends Component
             $this->sortField = $map[$table];
         }
     }
+
+    // private function syncSortField($table, $sortField)
+    // {
+    //     $map = [
+    //         'tatap_muka' => 'sks_tm',
+    //         'praktikum' => 'sks_pr',
+    //         'praktek_lapangan' => 'sks_pl',
+    //         'simulasi' => 'sks_sm',
+    //     ];
+
+    //     if (isset($map[$table]) && str_starts_with($sortField, 'sks_')) {
+    //         $this->sortField = $map[$table];
+    //     }
+    // }
 
     public function switchingTable($table)
     {

@@ -6,6 +6,7 @@ use App\Livewire\Admin\UserManagement\WithUserFilters;
 use App\Livewire\AllRole\KelasManagement\JadwalManagement\SesiManagement\WithCpmkGrafikShow;
 use App\Livewire\AllRole\KelasManagement\JadwalManagement\SesiManagement\WithNilaiExcel;
 use App\Livewire\AllRole\KelasManagement\JadwalManagement\SesiManagement\WithSesiFilters;
+use App\Livewire\Global\HasData;
 use App\Livewire\Global\HasGetByKode;
 use App\Livewire\Global\HasNilaiAbsensi;
 use App\Livewire\Global\HasSortir;
@@ -27,6 +28,7 @@ use Livewire\WithPagination;
 
 class SesiManagement extends Component
 {
+    use HasData;
     use HasGetByKode;
     use HasNilaiAbsensi;
     use HasSortir;
@@ -72,7 +74,11 @@ class SesiManagement extends Component
 
     public $sortField = 'pertemuan_ke';
 
+    public $sortFieldData = 'pertemuan_ke';
+
     public $sortDirection = 'asc';
+
+    public $sortDirectionData = 'asc';
 
     protected $paginationTheme = 'tailwind';
 
@@ -242,33 +248,117 @@ class SesiManagement extends Component
         $this->resetPage();
     }
 
+    protected const SORT_COLUMNS = [
+        'card' => [
+            1 => 'pertemuan_ke',
+            2 => 'total_absensi',
+            3 => 'tanggal_pelaksanaan',
+            4 => 'metode',
+            5 => 'kode_scpmk',
+            6 => 'bobot',
+        ],
+        'table' => [
+            1 => 'id',
+            2 => 'metode',
+            3 => 'pertemuan_ke',
+            4 => 'hari_pelaksanaan',
+            5 => 'jam_pelaksanaan',
+            6 => 'total_absensi',
+            7 => 'tanggal_pelaksanaan',
+            8 => 'kode_scpmk',
+            9 => 'bobot',
+            10 => 'tugas',
+            11 => 'w_tugas',
+            12 => 'w_mandiri',
+        ],
+        'mahasiswa' => [
+            1 => 'mahasiswa_id',
+            2 => 'pertemuan_ke',
+            3 => 'name',
+            4 => 'mhs_poin_absensi',
+            5 => 'mhs_masuk',
+            6 => 'mhs_dispensasi',
+            7 => 'mhs_terlambat',
+            8 => 'mhs_izin',
+            9 => 'mhs_sakit',
+            10 => 'mhs_tidak_masuk',
+            11 => 'mhs_nilai_akhir',
+            12 => 'mhs_nilai_index',
+            13 => 'mhs_nilai_huruf',
+            14 => 'angkatan',
+            15 => 'status',
+            16 => 'program_studi',
+        ],
+        'cpmk' => [
+            1 => 'mahasiswa_id',
+            2 => 'pertemuan_ke',
+            3 => 'name',
+            4 => 'mhs_nilai_akhir',
+            5 => 'mhs_nilai_index',
+            6 => 'mhs_nilai_huruf',
+            7 => 'angkatan',
+            8 => 'status',
+            9 => 'program_studi',
+        ],
+    ];
+
+    protected const SORT_ALIASES = [
+        'id' => ['id', 'mahasiswa_id'],
+        'mahasiswa_id' => ['mahasiswa_id', 'id'],
+        'pertemuan_ke' => ['pertemuan_ke', 'name'],
+        'mhs_nilai_akhir' => ['mhs_nilai_akhir'],
+        'mhs_nilai_index' => ['mhs_nilai_index'],
+        'mhs_nilai_huruf' => ['mhs_nilai_huruf'],
+        'angkatan' => ['angkatan'],
+        'status' => ['status'],
+        'program_studi' => ['program_studi'],
+    ];
+
     private function syncSortField($table, $sortField)
     {
-        if (Auth::user()->admin || Auth::user()->dosen) {
-            $mahasiswa = [1 => 'mahasiswa_id', 2 => 'pertemuan_ke', 3 => 'name', 4 => 'mhs_poin_absensi', 5 => 'mhs_masuk', 6 => 'mhs_dispensasi', 7 => 'mhs_terlambat', 8 => 'mhs_izin', 9 => 'mhs_sakit', 10 => 'mhs_tidak_masuk', 11 => 'mhs_nilai_akhir', 12 => 'mhs_nilai_index', 13 => 'mhs_nilai_huruf', 14 => 'angkatan', 15 => 'status', 16 => 'program_studi'];
-        } else {
-            $mahasiswa = [1 => 'mahasiswa_id', 2 => 'pertemuan_ke', 3 => 'name', 4 => 'angkatan', 5 => 'status', 6 => 'program_studi'];
-        }
-        $columns = [
-            'card' => [1 => 'pertemuan_ke', 2 => 'total_absensi', 3 => 'tanggal_pelaksanaan', 4 => 'metode', 5 => 'kode_scpmk', 6 => 'bobot'],
-            'table' => [1 => 'id', 2 => 'metode', 3 => 'pertemuan_ke', 4 => 'hari_pelaksanaan', 5 => 'jam_pelaksanaan', 6 => 'total_absensi', 7 => 'tanggal_pelaksanaan', 8 => 'kode_scpmk', 9 => 'bobot', 10 => 'tugas', 11 => 'w_tugas', 12 => 'w_mandiri'],
-            'mahasiswa' => $mahasiswa,
-            'cpmk' => [1 => 'mahasiswa_id', 2 => 'pertemuan_ke', 3 => 'name', 4 => 'mhs_nilai_akhir', 5 => 'mhs_nilai_index', 6 => 'mhs_nilai_huruf', 7 => 'angkatan', 8 => 'status', 9 => 'program_studi'],
-        ];
-        $aliases = [
-            'id' => ['id', 'mahasiswa_id'],
-            'mahasiswa_id' => ['mahasiswa_id', 'id'],
-            'pertemuan_ke' => ['pertemuan_ke', 'name'],
-            'mhs_nilai_akhir' => ['mhs_nilai_akhir'],
-            'mhs_nilai_index' => ['mhs_nilai_index'],
-            'mhs_nilai_huruf' => ['mhs_nilai_huruf'],
-            'angkatan' => ['angkatan'],
-            'status' => ['status'],
-            'program_studi' => ['program_studi'],
-        ];
+        $columns = self::SORT_COLUMNS;
 
-        $this->sortField($table, $sortField, $columns, $aliases);
+        if (! (Auth::user()?->admin || Auth::user()?->dosen)) {
+            $columns['mahasiswa'] = [
+                1 => 'mahasiswa_id',
+                2 => 'pertemuan_ke',
+                3 => 'name',
+                4 => 'angkatan',
+                5 => 'status',
+                6 => 'program_studi',
+            ];
+        }
+
+        $this->sortField($table, $sortField, $columns, self::SORT_ALIASES);
     }
+    
+    // private function syncSortField($table, $sortField)
+    // {
+    //     if (Auth::user()->admin || Auth::user()->dosen) {
+    //         $mahasiswa = [1 => 'mahasiswa_id', 2 => 'pertemuan_ke', 3 => 'name', 4 => 'mhs_poin_absensi', 5 => 'mhs_masuk', 6 => 'mhs_dispensasi', 7 => 'mhs_terlambat', 8 => 'mhs_izin', 9 => 'mhs_sakit', 10 => 'mhs_tidak_masuk', 11 => 'mhs_nilai_akhir', 12 => 'mhs_nilai_index', 13 => 'mhs_nilai_huruf', 14 => 'angkatan', 15 => 'status', 16 => 'program_studi'];
+    //     } else {
+    //         $mahasiswa = [1 => 'mahasiswa_id', 2 => 'pertemuan_ke', 3 => 'name', 4 => 'angkatan', 5 => 'status', 6 => 'program_studi'];
+    //     }
+    //     $columns = [
+    //         'card' => [1 => 'pertemuan_ke', 2 => 'total_absensi', 3 => 'tanggal_pelaksanaan', 4 => 'metode', 5 => 'kode_scpmk', 6 => 'bobot'],
+    //         'table' => [1 => 'id', 2 => 'metode', 3 => 'pertemuan_ke', 4 => 'hari_pelaksanaan', 5 => 'jam_pelaksanaan', 6 => 'total_absensi', 7 => 'tanggal_pelaksanaan', 8 => 'kode_scpmk', 9 => 'bobot', 10 => 'tugas', 11 => 'w_tugas', 12 => 'w_mandiri'],
+    //         'mahasiswa' => $mahasiswa,
+    //         'cpmk' => [1 => 'mahasiswa_id', 2 => 'pertemuan_ke', 3 => 'name', 4 => 'mhs_nilai_akhir', 5 => 'mhs_nilai_index', 6 => 'mhs_nilai_huruf', 7 => 'angkatan', 8 => 'status', 9 => 'program_studi'],
+    //     ];
+    //     $aliases = [
+    //         'id' => ['id', 'mahasiswa_id'],
+    //         'mahasiswa_id' => ['mahasiswa_id', 'id'],
+    //         'pertemuan_ke' => ['pertemuan_ke', 'name'],
+    //         'mhs_nilai_akhir' => ['mhs_nilai_akhir'],
+    //         'mhs_nilai_index' => ['mhs_nilai_index'],
+    //         'mhs_nilai_huruf' => ['mhs_nilai_huruf'],
+    //         'angkatan' => ['angkatan'],
+    //         'status' => ['status'],
+    //         'program_studi' => ['program_studi'],
+    //     ];
+
+    //     $this->sortField($table, $sortField, $columns, $aliases);
+    // }
 
     public function switchingTable($table)
     {
@@ -526,13 +616,13 @@ class SesiManagement extends Component
                     $sesis = $querySesi->orderBy('pertemuan_ke', 'asc')->get();
                     break;
 
-                // case 'table':
-                //     if ($this->searchMode == 'complex') {
-                //         $sesis = $this->searchOutputSesi($querySesi, $this->search, $this->perPage, $this->sortField, $this->sortDirection, $jadwalId);
-                //     } else {
-                //         $sesis = $querySesi->paginate($this->perPage);
-                //     }
-                //     break;
+                    // case 'table':
+                    //     if ($this->searchMode == 'complex') {
+                    //         $sesis = $this->searchOutputSesi($querySesi, $this->search, $this->perPage, $this->sortField, $this->sortDirection, $jadwalId);
+                    //     } else {
+                    //         $sesis = $querySesi->paginate($this->perPage);
+                    //     }
+                    //     break;
                 case 'mahasiswa':
                     if ($this->searchMode == 'complex') {
                         $users = $this->searchOutputUser($queryUser, $this->search, $this->searchAngkatan, $this->perPage, $this->sortField, $this->sortDirection, $jadwalId);

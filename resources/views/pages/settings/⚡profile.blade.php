@@ -132,18 +132,30 @@ new #[Title('Profile Settings')] class extends Component {
 
                 <div class="flex items-center space-x-6 mb-4">
                     {{-- Foto Profil --}}
-                    @if ($photo)
-                        <img src="{{ $photo->temporaryUrl() }}" alt="{{ __('New Profile Photo') }}"
-                            class="h-20 w-20 aspect-square rounded-full object-cover border-2 border-[var(--border-table-color)] shrink-0">
-                    @elseif (Auth()->user()->profile_photo_path)
-                        <img src="{{ Auth()->user()->profile_photo_url }}" alt="{{ Auth::user()->name }}"
-                            class="h-20 w-20 aspect-square rounded-full object-cover border-2 border-[var(--border-table-color)] shrink-0">
-                    @else
-                        <div
+                    @php
+                        $user = Auth::user();
+                        $photoSourceKey = $photo
+                            ? 'temp-' . $photo->getFilename()
+                            : ($user->profile_photo_path ?:
+                            'initials');
+                    @endphp
+
+                    <div wire:key="avatar-preview-{{ $photoSourceKey }}" x-data="{ imgError: false }" class="shrink-0">
+                        @if ($photo)
+                            <img x-show="!imgError" x-on:error="imgError = true" src="{{ $photo->temporaryUrl() }}"
+                                alt="{{ __('New Profile Photo') }}"
+                                class="h-20 w-20 aspect-square rounded-full object-cover border-2 border-[var(--border-table-color)] shrink-0">
+                        @elseif ($user->profile_photo_path)
+                            <img x-show="!imgError" x-on:error="imgError = true" src="{{ $user->profile_photo_url }}"
+                                alt="{{ $user->name }}"
+                                class="h-20 w-20 aspect-square rounded-full object-cover border-2 border-[var(--border-table-color)] shrink-0">
+                        @endif
+
+                        <div @if ($photo || $user->profile_photo_path) x-show="imgError" x-cloak @endif
                             class="h-20 w-20 aspect-square rounded-full bg-[var(--sub-table-color)] border border-[var(--border-table-color)] flex items-center justify-center text-xl font-semibold text-[var(--contrast-main-text)] shrink-0">
-                            {{ Auth()->user()->initials() }}
+                            {{ $user->initials() }}
                         </div>
-                    @endif
+                    </div>
 
                     <div class="flex flex-col items-start gap-3 w-full">
                         {{-- Wrapper untuk Input dan Tombol Hapus --}}

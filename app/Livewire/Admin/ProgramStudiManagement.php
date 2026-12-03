@@ -8,6 +8,7 @@ use App\Livewire\Admin\ProdiManagement\WithFakultasFilters;
 use App\Livewire\Admin\ProdiManagement\WithProdiDelete;
 use App\Livewire\Admin\ProdiManagement\WithProdiExcel;
 use App\Livewire\Admin\ProdiManagement\WithProdiFilters;
+use App\Livewire\Global\HasData;
 use App\Livewire\Global\HasSortir;
 use App\Livewire\Global\HasStats;
 use App\Livewire\Global\HasToast;
@@ -23,6 +24,7 @@ use Livewire\WithPagination;
 
 class ProgramStudiManagement extends Component
 {
+    use HasData;
     use HasSortir;
     use HasStats;
     use HasToast;
@@ -51,7 +53,11 @@ class ProgramStudiManagement extends Component
 
     public $sortField = 'kode';
 
+    public $sortFieldDefault = 'kode';
+
     public $sortDirection = 'asc';
+
+    public $sortDirectionDefault = 'asc';
 
     public $showDeleted = false;
 
@@ -142,79 +148,146 @@ class ProgramStudiManagement extends Component
         $this->resetPage();
     }
 
+    protected const SORT_COLUMNS = [
+        '' => [
+            1 => 'id',
+            2 => 'kode',
+            3 => 'program_studi',
+            4 => 'kaprodi',
+            5 => 'sekprodi',
+            6 => 'rekap_pr',
+            7 => 'index_pr',
+            8 => 'count_mk',
+            9 => 'count_rps_aktif',
+            10 => 'count_rps_draf',
+            11 => 'akreditas_pr',
+            12 => 'departemen',
+            13 => 'fakultas',
+            14 => 'strata',
+            15 => 'created_at',
+            16 => 'updated_at',
+        ],
+        'departemen' => [
+            1 => 'id',
+            2 => 'kode',
+            3 => 'departemen',
+            4 => 'kadep',
+            5 => 'sekdep',
+            6 => 'rekap_dp',
+            7 => 'index_dp',
+            8 => 'akreditas_dp',
+            9 => 'fakultas',
+            10 => 'created_at',
+            11 => 'updated_at',
+        ],
+        'fakultas' => [
+            1 => 'id',
+            2 => 'kode',
+            3 => 'fakultas',
+            4 => 'dekan',
+            5 => 'wadek',
+            6 => 'rekap_fk',
+            7 => 'index_fk',
+            8 => 'akreditas_fk',
+            9 => 'created_at',
+            10 => 'updated_at',
+        ],
+    ];
+
+    protected const SORT_ALIASES = [
+        'kode' => ['kode'],
+        'program_studi' => ['departemen', 'fakultas'],
+        'rekap_pr' => ['rekap_pr', 'rekap_dp', 'rekap_fk'],
+        'index_pr' => ['index_pr', 'index_dp', 'index_fk'],
+        'akreditas_pr' => ['akreditas_pr', 'akreditas_dp', 'akreditas_fk'],
+        'dekan' => ['dekan', 'kadep', 'kaprodi'],
+        'wadek' => ['wadek', 'sekdep', 'sekprodi'],
+        'created_at' => ['created_at'],
+        'updated_at' => ['updated_at'],
+    ];
+
     private function syncSortField($table, $sortField)
     {
-        $columns = [
-            '' => [
-                1 => 'id',
-                2 => 'kode',
-                3 => 'program_studi',
-                4 => 'kaprodi',
-                5 => 'sekprodi',
-                6 => 'rekap_pr',
-                7 => 'index_pr',
-                8 => 'count_mk',
-                9 => 'count_rps_aktif',
-                10 => 'count_rps_draf',
-                11 => 'akreditas_pr',
-                12 => 'departemen',
-                13 => 'fakultas',
-                14 => 'strata',
-                15 => 'created_at',
-                16 => 'updated_at',
-            ],
-            'departemen' => [
-                1 => 'id',
-                2 => 'kode',
-                3 => 'departemen',
-                4 => 'kadep',
-                5 => 'sekdep',
-                6 => 'rekap_dp',
-                7 => 'index_dp',
-                8 => 'akreditas_dp',
-                9 => 'fakultas',
-                10 => 'created_at',
-                11 => 'updated_at',
-            ],
-            'fakultas' => [
-                1 => 'id',
-                2 => 'kode',
-                3 => 'fakultas',
-                4 => 'dekan',
-                5 => 'wadek',
-                6 => 'rekap_fk',
-                7 => 'index_fk',
-                8 => 'akreditas_fk',
-                9 => 'created_at',
-                10 => 'updated_at',
-            ],
-        ];
-        $aliases = [
-            'kode' => ['kode'],
-            'program_studi' => ['departemen', 'fakultas'],
-
-            'rekap_pr' => ['rekap_pr', 'rekap_dp', 'rekap_fk'],
-            // 'rekap_dp' => ['rekap_pr', 'rekap_dp', 'rekap_fk'],
-            // 'rekap_fk' => ['rekap_pr', 'rekap_dp', 'rekap_fk'],
-            'index_pr' => ['index_pr', 'index_dp', 'index_fk'],
-            // 'index_dp' => ['index_pr', 'index_dp', 'index_fk'],
-            // 'index_fk' => ['index_pr', 'index_dp', 'index_fk'],
-            'akreditas_pr' => ['akreditas_pr', 'akreditas_dp', 'akreditas_fk'],
-            // 'akreditas_dp' => ['akreditas_pr', 'akreditas_dp', 'akreditas_fk'],
-            // 'akreditas_fk' => ['akreditas_pr', 'akreditas_dp', 'akreditas_fk'],
-            'dekan' => ['dekan', 'kadep', 'kaprodi'],
-            'wadek' => ['wadek', 'sekdep', 'sekprodi'],
-
-            'created_at' => ['created_at'],
-            'updated_at' => ['updated_at'],
-        ];
-
-        $this->sortField($table, $sortField, $columns, $aliases);
+        $this->sortField($table, $sortField, self::SORT_COLUMNS, self::SORT_ALIASES);
 
         if ($table === 'program_studi' && ($sortField === 'departemen' || $sortField === 'fakultas')) {
             $this->sortField = 'program_studi';
         }
     }
+
+    // private function syncSortField($table, $sortField)
+    // {
+    //     $columns = [
+    //         '' => [
+    //             1 => 'id',
+    //             2 => 'kode',
+    //             3 => 'program_studi',
+    //             4 => 'kaprodi',
+    //             5 => 'sekprodi',
+    //             6 => 'rekap_pr',
+    //             7 => 'index_pr',
+    //             8 => 'count_mk',
+    //             9 => 'count_rps_aktif',
+    //             10 => 'count_rps_draf',
+    //             11 => 'akreditas_pr',
+    //             12 => 'departemen',
+    //             13 => 'fakultas',
+    //             14 => 'strata',
+    //             15 => 'created_at',
+    //             16 => 'updated_at',
+    //         ],
+    //         'departemen' => [
+    //             1 => 'id',
+    //             2 => 'kode',
+    //             3 => 'departemen',
+    //             4 => 'kadep',
+    //             5 => 'sekdep',
+    //             6 => 'rekap_dp',
+    //             7 => 'index_dp',
+    //             8 => 'akreditas_dp',
+    //             9 => 'fakultas',
+    //             10 => 'created_at',
+    //             11 => 'updated_at',
+    //         ],
+    //         'fakultas' => [
+    //             1 => 'id',
+    //             2 => 'kode',
+    //             3 => 'fakultas',
+    //             4 => 'dekan',
+    //             5 => 'wadek',
+    //             6 => 'rekap_fk',
+    //             7 => 'index_fk',
+    //             8 => 'akreditas_fk',
+    //             9 => 'created_at',
+    //             10 => 'updated_at',
+    //         ],
+    //     ];
+    //     $aliases = [
+    //         'kode' => ['kode'],
+    //         'program_studi' => ['departemen', 'fakultas'],
+
+    //         'rekap_pr' => ['rekap_pr', 'rekap_dp', 'rekap_fk'],
+    //         // 'rekap_dp' => ['rekap_pr', 'rekap_dp', 'rekap_fk'],
+    //         // 'rekap_fk' => ['rekap_pr', 'rekap_dp', 'rekap_fk'],
+    //         'index_pr' => ['index_pr', 'index_dp', 'index_fk'],
+    //         // 'index_dp' => ['index_pr', 'index_dp', 'index_fk'],
+    //         // 'index_fk' => ['index_pr', 'index_dp', 'index_fk'],
+    //         'akreditas_pr' => ['akreditas_pr', 'akreditas_dp', 'akreditas_fk'],
+    //         // 'akreditas_dp' => ['akreditas_pr', 'akreditas_dp', 'akreditas_fk'],
+    //         // 'akreditas_fk' => ['akreditas_pr', 'akreditas_dp', 'akreditas_fk'],
+    //         'dekan' => ['dekan', 'kadep', 'kaprodi'],
+    //         'wadek' => ['wadek', 'sekdep', 'sekprodi'],
+
+    //         'created_at' => ['created_at'],
+    //         'updated_at' => ['updated_at'],
+    //     ];
+
+    //     $this->sortField($table, $sortField, $columns, $aliases);
+
+    //     if ($table === 'program_studi' && ($sortField === 'departemen' || $sortField === 'fakultas')) {
+    //         $this->sortField = 'program_studi';
+    //     }
+    // }
 
     public function switchingTable($table)
     {

@@ -7,24 +7,24 @@ use App\Livewire\Admin\UserManagement\WithUserDelete;
 use App\Livewire\Admin\UserManagement\WithUserFilters;
 // use App\Livewire\Admin\UserManagement\WithUserModal;
 use App\Livewire\Global\HasAkreditas;
+use App\Livewire\Global\HasData;
 use App\Livewire\Global\HasSortir;
 use App\Livewire\Global\HasStats;
 use App\Livewire\Global\HasToast;
 use App\Livewire\Global\WithDepartemenSearchFilters;
 use App\Livewire\Global\WithFakultasSearchFilters;
 use App\Livewire\Global\WithProdiSearchFilters;
-use App\Livewire\Global\WithUserSearchFilters;
 use App\Livewire\Global\WithRPSSearchFilters;
+use App\Livewire\Global\WithUserSearchFilters;
 // use App\Livewire\Global\WithRPSSearchFilters;
 use App\Livewire\Staff\NilaiManagement\WithNilaiMahasiswaExcel;
 use App\Livewire\Staff\ObeManagement\RpsManagement\WithRPSFilters;
 // use App\Livewire\Staff\ObeManagement\RpsManagement\WithRPSDelete;
 use App\Livewire\Staff\ObeManagement\WithOBEExcel;
-use Illuminate\Support\Facades\Auth;
-
+use App\Models\Auth\User;
 // use App\Livewire\Staff\ObeManagement\RpsManagement\WithRPSModal;
 // use App\Models\Akademik\CPL;
-use App\Models\Auth\User;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -32,21 +32,22 @@ use Livewire\WithPagination;
 class NilaiManagement extends Component
 {
     use HasAkreditas;
+    use HasData;
     use HasSortir;
     use HasStats;
     use HasToast;
     use RekapCapaianService;
+
+    use WithNilaiMahasiswaExcel;
+
     // use WithRPSDelete;
     use WithOBEExcel;
-
-
-    // use WithDepartemenSearchFilters;
-    // use WithFakultasSearchFilters;
-    use WithRPSSearchFilters;
-    use WithNilaiMahasiswaExcel;
     use WithPagination;
     use WithProdiSearchFilters;
     use WithRPSFilters;
+    // use WithDepartemenSearchFilters;
+    // use WithFakultasSearchFilters;
+    use WithRPSSearchFilters;
 
     // use WithRPSModal;
     // use WithRPSSearchFilters;
@@ -70,7 +71,11 @@ class NilaiManagement extends Component
 
     public $sortField = 'kode';
 
+    public $sortFieldDefault = 'kode';
+
     public $sortDirection = 'desc';
+
+    public $sortDirectionDefault = 'desc';
 
     public $showDeleted = false;
 
@@ -81,6 +86,7 @@ class NilaiManagement extends Component
     public $selectedFkId;
 
     public $selectedMKId;
+
     public $selectedDosenId;
 
     protected $listeners = [
@@ -169,7 +175,8 @@ class NilaiManagement extends Component
         $this->clearRpsProdiStatsCache();
     }
 
-    public function refreshStats() {
+    public function refreshStats()
+    {
         $this->refreshStatsUsersList();
         $this->refreshStatsRPSsList();
         $this->resetPage();
@@ -200,21 +207,55 @@ class NilaiManagement extends Component
         $this->resetPage();
     }
 
+    protected const SORT_COLUMNS = [
+        'rps' => [
+            1 => 'id',
+            2 => 'kode',
+            3 => 'akademik',
+            4 => 'is_draf',
+            5 => 'revisi',
+        ],
+        'mahasiswa' => [
+            1 => 'kode',
+            2 => 'name',
+            3 => 'rekap_mhs',
+            4 => 'ipk_mhs',
+            5 => 'huruf_mhs',
+            6 => 'count_rps',
+            7 => 'total_sks',
+            8 => 'angkatan',
+            9 => 'status',
+            10 => 'kampus',
+            11 => 'program_studi',
+        ],
+    ];
+
+    protected const SORT_ALIASES = [
+        'kode' => ['kode'],
+        'akademik' => ['akademik', 'angkatan'],
+        'is_draf' => ['is_draf', 'status'],
+    ];
+
     private function syncSortField($table, $sortField)
     {
-        $columns = [
-            'rps' => [1 => 'id', 2 => 'kode', 3 => 'akademik', 4 => 'is_draf', 5 => 'revisi'],
-            'mahasiswa' => [1 => 'kode', 2 => 'name', 3 => 'rekap_mhs', 4 => 'ipk_mhs', 7 => 'huruf_mhs', 6 => 'count_rps', 7 => 'total_sks', 8 => 'angkatan', 9 => 'status', 10 => 'kampus', 11 => 'program_studi'],
-        ];
-
-        $aliases = [
-            'kode' => ['kode'],
-            'akademik' => ['akademik', 'angkatan'],
-            'is_draf' => ['is_draf', 'status'],
-        ];
-
-        $this->sortField($table, $sortField, $columns, $aliases);
+        $this->sortField($table, $sortField, self::SORT_COLUMNS, self::SORT_ALIASES);
     }
+
+    // private function syncSortField($table, $sortField)
+    // {
+    //     $columns = [
+    //         'rps' => [1 => 'id', 2 => 'kode', 3 => 'akademik', 4 => 'is_draf', 5 => 'revisi'],
+    //         'mahasiswa' => [1 => 'kode', 2 => 'name', 3 => 'rekap_mhs', 4 => 'ipk_mhs', 7 => 'huruf_mhs', 6 => 'count_rps', 7 => 'total_sks', 8 => 'angkatan', 9 => 'status', 10 => 'kampus', 11 => 'program_studi'],
+    //     ];
+
+    //     $aliases = [
+    //         'kode' => ['kode'],
+    //         'akademik' => ['akademik', 'angkatan'],
+    //         'is_draf' => ['is_draf', 'status'],
+    //     ];
+
+    //     $this->sortField($table, $sortField, $columns, $aliases);
+    // }
 
     public function switchingTable($table)
     {
@@ -243,7 +284,6 @@ class NilaiManagement extends Component
             $this->perPage = min((int) $this->perPage, $limits[$table]);
         }
 
-
         // $suffix = ($table && $table !== 'mahasiswa') ? "/{$table}" : '';
         $suffix = $table ? "/{$table}" : '';
 
@@ -252,7 +292,6 @@ class NilaiManagement extends Component
         $this->dispatch('table-switched', switchTable: $table, targetUrl: $targetPath);
     }
 
- 
     public function updatedSwitchTable()
     {
         $this->updatedShowDeleted();
@@ -352,8 +391,7 @@ class NilaiManagement extends Component
                 'mahasiswa-non-aktif' => '🔴',
             ];
             $stats = array_merge($stats, $this->getStatsObe($this->showDeleted));
-                    $stats = array_merge($stats, $this->getStatsMahasiswa($this->showDeleted));
-
+            $stats = array_merge($stats, $this->getStatsMahasiswa($this->showDeleted));
 
             switch ($this->switchTable) {
                 case 'rps':

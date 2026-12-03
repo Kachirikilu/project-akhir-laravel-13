@@ -4,6 +4,7 @@ namespace App\Livewire\Staff;
 
 use App\Livewire\Admin\UserManagement\WithUserFilters;
 use App\Livewire\Global\HasAkreditas;
+use App\Livewire\Global\HasData;
 use App\Livewire\Global\HasSortir;
 use App\Livewire\Global\HasStats;
 use App\Livewire\Global\HasToast;
@@ -45,6 +46,7 @@ use Livewire\WithPagination;
 class ObeManagement extends Component
 {
     use HasAkreditas;
+    use HasData;
     use HasSortir;
     use HasStats;
     use HasToast;
@@ -93,7 +95,11 @@ class ObeManagement extends Component
 
     public $sortField = 'kode';
 
+    public $sortFieldDefault = 'kode';
+
     public $sortDirection = 'desc';
+
+    public $sortDirectionDefault = 'desc';
 
     public $selectedPrId;
 
@@ -374,40 +380,149 @@ class ObeManagement extends Component
         $this->resetPage();
     }
 
+    protected const SORT_COLUMNS = [
+        'rps' => [
+            1 => 'id',
+            2 => 'kode',
+            3 => 'akademik',
+            4 => 'kode_mk',
+            5 => 'mk',
+            6 => 'semester',
+            7 => 'sks',
+            8 => 'sks_text',
+            9 => 'is_wajib',
+            10 => 'count-cpmk',
+            11 => 'count-scpmk',
+            12 => 'total_bobot',
+            13 => 'is_draf',
+            14 => 'revisi',
+            15 => 'created_at',
+            16 => 'updated_at',
+        ],
+        'cpl' => [
+            1 => 'id',
+            2 => 'kode',
+            3 => 'deskripsi',
+            4 => 'count_rps',
+            5 => 'created_at',
+            6 => 'updated_at',
+        ],
+        'cpmk' => [
+            1 => 'id',
+            2 => 'kode',
+            3 => 'deskripsi',
+            4 => 'count_cpl',
+            5 => 'count-scpmk',
+            6 => 'total_bobot',
+            7 => 'created_at',
+            8 => 'updated_at',
+        ],
+        'sub-cpmk' => [
+            1 => 'id',
+            2 => 'kode',
+            3 => 'deskripsi',
+            4 => 'metode',
+            5 => 'materi',
+            6 => 'metodologi',
+            7 => 'indikator',
+            8 => 'bobot',
+            9 => 'tugas',
+            10 => 'w_tugas',
+            11 => 'w_mandiri',
+            12 => 'created_at',
+            13 => 'updated_at',
+        ],
+        'referensi' => [
+            1 => 'id',
+            2 => 'kode',
+            3 => 'judul',
+            4 => 'penulis',
+            5 => 'penerbit',
+            6 => 'tahun',
+            7 => 'link',
+            8 => 'created_at',
+            9 => 'updated_at',
+        ],
+        'tim-dosen' => [
+            1 => 'id',
+            2 => 'kode',
+            3 => 'nama_tim',
+            4 => 'ketua_tim',
+            5 => 'nip_ketua_tim',
+            6 => 'count_dosen',
+            7 => 'count_koordinator',
+            8 => 'count_pengajar',
+            9 => 'count_instruktur',
+            10 => 'count_asisten',
+            11 => 'program_studi',
+            12 => 'created_at',
+            13 => 'updated_at',
+        ],
+        'dosen' => [
+            1 => 'role',
+            2 => 'kode',
+            3 => 'nidn',
+            4 => 'nidk',
+            5 => 'nik',
+            6 => 'name',
+            7 => 'count_rps',
+            8 => 'total_sks',
+            9 => 'status',
+            10 => 'program_studi',
+        ],
+    ];
+
+    protected const SORT_ALIASES = [
+        'id' => ['id', 'role'],
+        'kode' => ['kode', 'name', 'nama_tim', 'nidn', 'nidk', 'nik'],
+        'deskripsi' => ['deskripsi', 'mk', 'judul', 'name', 'ketua_tim'],
+        'materi' => ['materi', 'penulis'],
+        'count_cpl' => ['count_cpl', 'count_rps', 'total_sks', 'count_dosen', 'count_koordinator', 'count_pengajar', 'count_instruktur', 'count_asisten'],
+        'bobot' => ['bobot', 'total_bobot'],
+        'is_draf' => ['is_draf', 'indikator', 'status'],
+        'program_studi' => ['program_studi'],
+        'created_at' => ['created_at'],
+        'updated_at' => ['updated_at'],
+    ];
+
     private function syncSortField($table, $sortField)
     {
-        $columns = [
-            'rps' => [1 => 'id', 2 => 'kode', 3 => 'akademik', 4 => 'kode_mk', 5 => 'mk', 6 => 'semester', 7 => 'sks', 8 => 'sks_text', 9 => 'is_wajib', 10 => 'count-cpmk', 11 => 'count-scpmk', 12 => 'total_bobot', 13 => 'is_draf', 14 => 'revisi', 15 => 'created_at', 16 => 'updated_at'],
-            'cpl' => [1 => 'id', 2 => 'kode', 3 => 'deskripsi', 4 => 'count_rps', 5 => 'created_at', 6 => 'updated_at'],
-            'cpmk' => [1 => 'id', 2 => 'kode', 3 => 'deskripsi', 4 => 'count_cpl', 5 => 'count-scpmk', 6 => 'total_bobot', 7 => 'created_at', 8 => 'updated_at'],
-            'sub-cpmk' => [1 => 'id', 2 => 'kode', 3 => 'deskripsi', 4 => 'metode', 5 => 'materi', 6 => 'metodologi', 7 => 'indikator', 8 => 'bobot', 9 => 'tugas', 10 => 'w_tugas', 11 => 'w_mandiri', 12 => 'created_at', 13 => 'updated_at'],
-            'referensi' => [1 => 'id', 2 => 'kode', 3 => 'judul', 4 => 'penulis', 5 => 'penerbit', 6 => 'tahun', 7 => 'link', 8 => 'created_at', 9 => 'updated_at'],
-            'tim-dosen' => [1 => 'id', 2 => 'kode', 3 => 'nama_tim', 4 => 'ketua_tim', 5 => 'nip_ketua_tim', 6 => 'count_dosen', 7 => 'count_koordinator', 8 => 'count_pengajar', 9 => 'count_instruktur', 10 => 'count_asisten', 11 => 'program_studi', 12 => 'created_at', 13 => 'updated_at'],
-            'dosen' => [1 => 'role', 2 => 'kode', 3 => 'nidn', 4 => 'nidk', 5 => 'nik', 6 => 'name', 7 => 'count_rps', 8 => 'total_sks', 9 => 'status', 10 => 'program_studi'],
-        ];
-        $aliases = [
-            'id' => ['id', 'role'],
-            'kode' => ['kode', 'name', 'nama_tim', 'nidn', 'nidk', 'nik'],
-            // 'name' => ['name', 'kode'],
-            'deskripsi' => ['deskripsi', 'mk', 'judul', 'name', 'ketua_tim'],
-            // 'mk' => ['mk', 'deskripsi', 'judul'],
-            // 'judul' => ['judul', 'deskripsi', 'mk'],
-            'materi' => ['materi', 'penulis'],
-            // 'penulis' => ['penulis', 'materi'],
-            // 'count_rps' => ['count_rps', 'count_cpl'],
-            'count_cpl' => ['count_cpl', 'count_rps', 'total_sks', 'count_dosen', 'count_koordinator', 'count_pengajar', 'count_instruktur', 'count_asisten'],
-            // 'akademik' => ['akademik', 'bobot', 'total_bobot'],
-            'bobot' => ['bobot', 'total_bobot'],
-            // 'total_bobot' => ['total_bobot', 'akademik', 'bobot'],
-            'is_draf' => ['is_draf', 'indikator', 'status'],
-            // 'indikator' => ['indikator', 'is_draf'],
-            'program_studi' => ['program_studi'],
-            'created_at' => ['created_at'],
-            'updated_at' => ['updated_at'],
-        ];
-
-        $this->sortField($table, $sortField, $columns, $aliases);
+        $this->sortField($table, $sortField, self::SORT_COLUMNS, self::SORT_ALIASES);
     }
+    // private function syncSortField($table, $sortField)
+    // {
+    //     $columns = [
+    //         'rps' => [1 => 'id', 2 => 'kode', 3 => 'akademik', 4 => 'kode_mk', 5 => 'mk', 6 => 'semester', 7 => 'sks', 8 => 'sks_text', 9 => 'is_wajib', 10 => 'count-cpmk', 11 => 'count-scpmk', 12 => 'total_bobot', 13 => 'is_draf', 14 => 'revisi', 15 => 'created_at', 16 => 'updated_at'],
+    //         'cpl' => [1 => 'id', 2 => 'kode', 3 => 'deskripsi', 4 => 'count_rps', 5 => 'created_at', 6 => 'updated_at'],
+    //         'cpmk' => [1 => 'id', 2 => 'kode', 3 => 'deskripsi', 4 => 'count_cpl', 5 => 'count-scpmk', 6 => 'total_bobot', 7 => 'created_at', 8 => 'updated_at'],
+    //         'sub-cpmk' => [1 => 'id', 2 => 'kode', 3 => 'deskripsi', 4 => 'metode', 5 => 'materi', 6 => 'metodologi', 7 => 'indikator', 8 => 'bobot', 9 => 'tugas', 10 => 'w_tugas', 11 => 'w_mandiri', 12 => 'created_at', 13 => 'updated_at'],
+    //         'referensi' => [1 => 'id', 2 => 'kode', 3 => 'judul', 4 => 'penulis', 5 => 'penerbit', 6 => 'tahun', 7 => 'link', 8 => 'created_at', 9 => 'updated_at'],
+    //         'tim-dosen' => [1 => 'id', 2 => 'kode', 3 => 'nama_tim', 4 => 'ketua_tim', 5 => 'nip_ketua_tim', 6 => 'count_dosen', 7 => 'count_koordinator', 8 => 'count_pengajar', 9 => 'count_instruktur', 10 => 'count_asisten', 11 => 'program_studi', 12 => 'created_at', 13 => 'updated_at'],
+    //         'dosen' => [1 => 'role', 2 => 'kode', 3 => 'nidn', 4 => 'nidk', 5 => 'nik', 6 => 'name', 7 => 'count_rps', 8 => 'total_sks', 9 => 'status', 10 => 'program_studi'],
+    //     ];
+    //     $aliases = [
+    //         'id' => ['id', 'role'],
+    //         'kode' => ['kode', 'name', 'nama_tim', 'nidn', 'nidk', 'nik'],
+    //         // 'name' => ['name', 'kode'],
+    //         'deskripsi' => ['deskripsi', 'mk', 'judul', 'name', 'ketua_tim'],
+    //         // 'mk' => ['mk', 'deskripsi', 'judul'],
+    //         // 'judul' => ['judul', 'deskripsi', 'mk'],
+    //         'materi' => ['materi', 'penulis'],
+    //         // 'penulis' => ['penulis', 'materi'],
+    //         // 'count_rps' => ['count_rps', 'count_cpl'],
+    //         'count_cpl' => ['count_cpl', 'count_rps', 'total_sks', 'count_dosen', 'count_koordinator', 'count_pengajar', 'count_instruktur', 'count_asisten'],
+    //         // 'akademik' => ['akademik', 'bobot', 'total_bobot'],
+    //         'bobot' => ['bobot', 'total_bobot'],
+    //         // 'total_bobot' => ['total_bobot', 'akademik', 'bobot'],
+    //         'is_draf' => ['is_draf', 'indikator', 'status'],
+    //         // 'indikator' => ['indikator', 'is_draf'],
+    //         'program_studi' => ['program_studi'],
+    //         'created_at' => ['created_at'],
+    //         'updated_at' => ['updated_at'],
+    //     ];
+
+    //     $this->sortField($table, $sortField, $columns, $aliases);
+    // }
 
     public function switchingTable($table)
     {
