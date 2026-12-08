@@ -9,32 +9,32 @@
 @endphp
 
 <x-layouts::app :title="$pageTitle">
-    <livewire:staff.obe-management.rps-management.show-rps-management lazy />
+    <livewire:staff.obe-management.rps-management.show-rps-management />
     @if (Auth::user()->admin || Auth::user()->dosen)
         @if (request()->routeIs('class-management'))
-            <livewire:all-role.kelas-management.modal-kelas-management lazy />
-            <livewire:all-role.kelas-management.delete-kelas-management lazy />
+            <livewire:all-role.kelas-management.modal-kelas-management />
+            <livewire:all-role.kelas-management.delete-kelas-management />
         @elseif (request()->routeIs('jadwal-management'))
             <livewire:all-role.kelas-management.modal-kelas-management :isJadwal="1" />
-            <livewire:all-role.kelas-management.jadwal-management.modal-jadwal-management lazy />
-            <livewire:all-role.kelas-management.jadwal-management.delete-jadwal-management lazy />
+            <livewire:all-role.kelas-management.jadwal-management.modal-jadwal-management />
+            <livewire:all-role.kelas-management.jadwal-management.delete-jadwal-management />
         @endif
         @if (request()->routeIs('jadwal-management') || request()->routeIs('sesi-management'))
-            <livewire:all-role.kelas-management.jadwal-management.sesi-management.excel-nilai-sesi-management lazy />
+            <livewire:all-role.kelas-management.jadwal-management.sesi-management.excel-nilai-sesi-management />
         @endif
         @if (request()->routeIs('sesi-management'))
             <livewire:all-role.kelas-management.jadwal-management.modal-jadwal-management :isSesi="1" />
-            <livewire:all-role.kelas-management.jadwal-management.sesi-management.modal-sesi-management lazy />
-            <livewire:all-role.kelas-management.jadwal-management.sesi-management.nilai-absensi-sesi-management lazy />
+            <livewire:all-role.kelas-management.jadwal-management.sesi-management.modal-sesi-management />
+            <livewire:all-role.kelas-management.jadwal-management.sesi-management.nilai-absensi-sesi-management />
         @endif
     @endif
 
     @if (Auth::user()->mahasiswa)
         @if (request()->routeIs('jadwal-management'))
-            <livewire:all-role.kelas-management.jadwal-management.join-jadwal-management lazy />
+            <livewire:all-role.kelas-management.jadwal-management.join-jadwal-management />
         @elseif (request()->routeIs('sesi-management'))
-            <livewire:all-role.kelas-management.jadwal-management.left-jadwal-management lazy />
-            <livewire:all-role.kelas-management.jadwal-management.sesi-management.absensi-sesi-management lazy />
+            <livewire:all-role.kelas-management.jadwal-management.left-jadwal-management />
+            <livewire:all-role.kelas-management.jadwal-management.sesi-management.absensi-sesi-management />
         @endif
     @endif
     <div class="flex h-full max-w-[4600px] flex-1 flex-col rounded-xl">
