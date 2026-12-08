@@ -9,6 +9,20 @@
 @endphp
 
 <x-layouts::app :title="$pageTitle">
+    <div class="flex h-full max-w-[4600px] flex-1 flex-col rounded-xl">
+        <div class="relative h-full flex-1 mb-96 rounded-xl sm:border-2 sm:border-[var(--border-wadah-color)]">
+            @if (request()->routeIs('class-management'))
+                <livewire:all-role.kelas-management :switchTable="request()->route('switchTable') ?? ''" :switchTable2="request()->route('switchTable2') ?? 'card'" />
+            @elseif (request()->routeIs('jadwal-management'))
+                <livewire:all-role.kelas-management.jadwal-management :isJadwalOnly="false" :kode_kelas="request()->route('kode_kelas')"
+                    :switchTable="request()->route('switchTable')" />
+            @elseif(request()->routeIs('sesi-management'))
+                <livewire:all-role.kelas-management.jadwal-management.sesi-management :isJadwalOnly="false"
+                    :kode_kelas="request()->route('kode_kelas')" :kode_jadwal_short="request()->route('kode_jadwal_short')" :switchTable="request()->route('switchTable') ?? 'hari-ini'" />
+            @endif
+        </div>
+    </div>
+
     <livewire:staff.obe-management.rps-management.show-rps-management />
     @if (Auth::user()->admin || Auth::user()->dosen)
         @if (request()->routeIs('class-management'))
@@ -37,17 +51,4 @@
             <livewire:all-role.kelas-management.jadwal-management.sesi-management.absensi-sesi-management />
         @endif
     @endif
-    <div class="flex h-full max-w-[4600px] flex-1 flex-col rounded-xl">
-        <div class="relative h-full flex-1 mb-96 rounded-xl sm:border-2 sm:border-[var(--border-wadah-color)]">
-            @if (request()->routeIs('class-management'))
-                <livewire:all-role.kelas-management :switchTable="request()->route('switchTable') ?? ''" :switchTable2="request()->route('switchTable2') ?? 'card'" />
-            @elseif (request()->routeIs('jadwal-management'))
-                <livewire:all-role.kelas-management.jadwal-management :isJadwalOnly="false" :kode_kelas="request()->route('kode_kelas')"
-                    :switchTable="request()->route('switchTable')" />
-            @elseif(request()->routeIs('sesi-management'))
-                <livewire:all-role.kelas-management.jadwal-management.sesi-management :isJadwalOnly="false"
-                    :kode_kelas="request()->route('kode_kelas')" :kode_jadwal_short="request()->route('kode_jadwal_short')" :switchTable="request()->route('switchTable') ?? 'hari-ini'" />
-            @endif
-        </div>
-    </div>
 </x-layouts::app>

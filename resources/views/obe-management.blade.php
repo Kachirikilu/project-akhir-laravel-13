@@ -18,6 +18,12 @@
 @endphp
 
 <x-layouts::app :title="$pageTitle">
+    <div class="flex h-full max-w-[4600px] flex-1 flex-col rounded-xl">
+        <div class="relative h-full flex-1 mb-96 rounded-xl sm:border-2 sm:border-[var(--border-wadah-color)]">
+            <livewire:staff.obe-management :switch-table="request()->route('switchTable')" />
+        </div>
+    </div>
+
     @if (Auth::user()->tingkat < 5)
         <livewire:staff.obe-management.rps-management.modal-rps-management />
         <livewire:staff.obe-management.rps-management.delete-rps-management />
@@ -46,9 +52,4 @@
     <livewire:staff.obe-management.cpl-management.list-rps-cpl-management />
     <livewire:staff.obe-management.tim-dosen-management.list-rps-tim-dosen-management />
     <livewire:admin.user-management.list-rps-user-management />
-    <div class="flex h-full max-w-[4600px] flex-1 flex-col rounded-xl">
-        <div class="relative h-full flex-1 mb-96 rounded-xl sm:border-2 sm:border-[var(--border-wadah-color)]">
-            <livewire:staff.obe-management :switch-table="request()->route('switchTable')" />
-        </div>
-    </div>
 </x-layouts::app>
